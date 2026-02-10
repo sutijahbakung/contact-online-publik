@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jonatha Nugroho - vCard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Kartu Tampilan -->
+    <div class="glass-card w-full max-w-md rounded-2xl overflow-hidden text-center p-8 relative">
+
+        <!-- Header / Avatar Placeholder -->
+        <div class="mb-6">
+            <div
+                class="w-24 h-24 bg-gradient-to-tr from-blue-600 to-blue-400 rounded-full mx-auto flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+                JN
+            </div>
+        </div>
+
+        <!-- Detail Nama & Jabatan -->
+        <h1 class="text-2xl font-bold text-gray-800 mb-1">Jonatha Nugroho</h1>
+        <p class="text-blue-600 font-medium text-sm mb-4">Head of IT Application Developer</p>
+        <p class="text-gray-500 text-sm mb-6">PT Equity Life Indonesia</p>
+
+        <!-- Tombol Aksi -->
+        <div class="space-y-3">
+            <button onclick="shareOrDownloadVCF()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center gap-2 shadow-md active:scale-95">
+                <i class="fa-solid fa-address-book"></i> Simpan ke Kontak
+            </button>
+
+            <a href="tel:+6281514244355"
+                class="block w-full bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-phone"></i> Panggil
+            </a>
+        </div>
+
+        <!-- Detail Info -->
+        <div class="mt-8 text-left space-y-4 border-t pt-6 border-gray-100">
+            <div class="flex items-start gap-3">
+                <div class="text-gray-400 mt-1"><i class="fa-solid fa-envelope"></i></div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-semibold">Email</p>
+                    <a href="mailto:jonatha.nugroho@equity.id"
+                        class="text-gray-800 hover:text-blue-600">jonatha.nugroho@equity.id</a>
+                </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+                <div class="text-gray-400 mt-1"><i class="fa-solid fa-mobile-screen"></i></div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-semibold">Telepon</p>
+                    <a href="tel:+6281514244355" class="text-gray-800 hover:text-blue-600">+62 815 1424 4355</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-xs text-gray-400">
+            Connections made easy by KOSIIIIH.cuy
+        </div>
+    </div>
+
+    <script>
+        async function shareOrDownloadVCF() {
+            // Data vCard
+            const vcardData = [
+                'BEGIN:VCARD',
+                'VERSION:3.0',
+                'N:Nugroho;Jonatha;;;',
+                'FN:Jonatha Nugroho',
+                'ORG:PT Equity Life Indonesia',
+                'TITLE:Head of IT Application Developer',
+                'EMAIL;type=INTERNET;type=WORK:jonatha.nugroho@equity.id',
+                'TEL;type=CELL:+6281514244355',
+                'NOTE:Connections made easy by https://QRvCard.io',
+                'END:VCARD'
+            ].join('\r\n');
+
+            const fileName = 'Jonatha_Nugroho.vcf';
+            const fileType = 'text/vcard';
+
+            // 1. Coba Gunakan Web Share API (Khusus Mobile Modern)
+            // Ini akan membuka menu share native (bisa langsung pilih Contacts di iOS/Android tertentu)
+            try {
+                const file = new File([vcardData], fileName, { type: fileType });
+
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Jonatha Nugroho',
+                        text: 'Simpan kontak Jonatha Nugroho'
+                    });
+                    return; // Jika share berhasil atau dialog terbuka, stop di sini
+                }
+            } catch (error) {
+                console.log('Fitur Share tidak didukung atau dibatalkan, fallback ke download.', error);
+            }
+
+            // 2. Fallback: Download Biasa (Jika Share API gagal/tidak didukung)
+            const blob = new Blob([vcardData], { type: 'text/vcard;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+
+</html>
